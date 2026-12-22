@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090d16" />
+  <title>Ask AI — تطوير أحمد إبراهيم</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', sans-serif; box-sizing: border-box; }
+    body { background: #090d16; color: #f1f5f9; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .prose-table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.85rem; }
+    .prose-table th, .prose-table td { border: 1px solid #334155; padding: 8px 10px; text-align: right; }
+    .prose-table th { background: #1e293b; color: #e2e8f0; font-weight: 700; }
+    .prose-quote { border-right: 3px solid #6366f1; background: rgba(99, 102, 241, 0.08); padding: 8px 12px; border-radius: 8px; margin: 8px 0; color: #cbd5e1; }
+    .prose-code { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 10px 12px; font-family: monospace; font-size: 0.8rem; overflow-x: auto; margin: 8px 0; white-space: pre; direction: ltr; text-align: left; }
+  </style>
+</head>
+<body class="h-screen flex overflow-hidden relative selection:bg-indigo-500/30">
+
+  <!-- طبقة خلفية للموبايل -->
+  <div id="backdrop" onclick="toggleSidebar(false)" class="hidden fixed inset-0 bg-black/65 backdrop-blur-[2px] z-30 md:hidden"></div>
+
+  <!-- الشريط الجانبي -->
+  <aside id="sidebar" class="fixed md:static inset-y-0 right-0 w-80 bg-slate-900/95 border-l border-slate-800 flex flex-col justify-between p-4 shrink-0 z-40 transform translate-x-full md:translate-x-0 transition-transform duration-200">
+    <div class="space-y-4 min-h-0 flex-1 flex flex-col">
+      <!-- هوية التطبيق -->
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-extrabold text-lg shadow-lg shadow-indigo-950/60">
+            AI
+          </div>
+          <div>
+            <h1 id="sidebarAppName" class="font-extrabold text-base text-white">Ask AI</h1>
+            <p class="text-xs text-slate-400">نظام مساعد ذكي متكامل</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="md:hidden w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">&times;</button>
+      </div>
+
+      <!-- أزرار الإجراءات الأساسية -->
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="createNewChat(); toggleSidebar(false);" class="py-2.5 px-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-xs font-bold transition shadow">
+          + محادثة جديدة
+        </button>
+        <button onclick="toggleSidebar(false); toggleDevPanel();" class="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold border border-slate-700 transition">
+          ⚙️ لوحة المطور
+        </button>
+      </div>
+
+      <!-- سجل المحادثات -->
+      <div class="flex-1 min-h-0 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-slate-400">المحادثات المحفوظة</span>
+          <button onclick="clearAllChats()" class="text-[11px] text-rose-400 hover:text-rose-300">حذف الكل</button>
+        </div>
+        <div id="chatHistoryList" class="flex-1 overflow-y-auto space-y-1.5 pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- تذييل المطور -->
+    <div class="pt-3 border-t border-slate-800 space-y-1 text-center">
+      <p class="text-xs text-slate-300 font-semibold">Ask AI • تطوير وإشراف <span class="text-indigo-400">أحمد إبراهيم</span></p>
+      <p class="text-[11px] text-slate-500" id="modelBadge">الوضع: جاهز للإعداد</p>
+    </div>
+  </aside>
+
+  <!-- منطقة العمل الرئيسية -->
+  <main class="flex-1 flex flex-col bg-[#090d16] min-w-0 relative">
+    <!-- الشريط العلوي -->
+    <header class="h-14 border-b border-slate-800/90 px-4 flex items-center justify-between bg-slate-900/70 backdrop-blur shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar()" class="md:hidden w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-white flex items-center justify-center text-base shrink-0">
+          ☰
+        </button>
+        <div class="truncate">
+          <span id="headerAppName" class="font-bold text-white text-sm md:text-base">Ask AI</span>
+          <span class="hidden sm:inline text-xs text-slate-400 mr-2">• أحمد إبراهيم</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="statusPill" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
+          متصل
+        </span>
+      </div>
+    </header>
+
+    <!-- منطقة الرسائل -->
+    <div id="chatBox" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-5"></div>
+
+    <!-- الاقتراحات السريعة ومنطقة الإدخال -->
+    <div class="border-t border-slate-800/90 bg-slate-900/60 backdrop-blur p-3 md:p-4 shrink-0 space-y-2.5">
+      <div class="max-w-4xl mx-auto flex gap-2 overflow-x-auto pb-0.5">
+        <button type="button" onclick="quickPrompt('من صنعك ومن طورك؟')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-slate-300 whitespace-nowrap transition">
+          من صنعك؟
+        </button>
+        <button type="button" onclick="quickPrompt('اعطني خطة منظمة لتحويل موقعي إلى تطبيق أندرويد ونشره على Google Play')" class="text-xs px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700/80 text-slate-300 whitespace-nowrap transition">
+          خطة أندرويد و Google Play
+        </button>
+        
