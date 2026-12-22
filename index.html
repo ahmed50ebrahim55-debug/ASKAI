@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ask AI — تطوير أحمد إبراهيم</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', sans-serif; }
+    body { background: #0f172a; color: #f8fafc; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  </style>
+</head>
+<body class="h-screen flex overflow-hidden">
+
+  <!-- الشريط الجانبي -->
+  <aside class="w-72 bg-slate-900 border-l border-slate-800 flex flex-col justify-between p-4 shrink-0">
+    <div class="space-y-4">
+      <div class="flex items-center gap-3 pb-3 border-b border-slate-800">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-lg">AI</div>
+        <div>
+          <h1 id="sidebarAppName" class="font-bold text-base text-white">Ask AI</h1>
+          <p class="text-xs text-slate-400">مساعدك الذكي المخصص</p>
+        </div>
+      </div>
+
+      <button onclick="newChat()" class="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-sm font-semibold transition">
+        + محادثة جديدة
+      </button>
+
+      <button onclick="toggleDevPanel()" class="w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 rounded-xl text-sm font-medium border border-slate-700 transition">
+        ⚙️ لوحة المطور / الإشراف
+      </button>
+    </div>
+
+    <div class="pt-4 border-t border-slate-800 text-center">
+      <p class="text-xs text-slate-400">Ask AI • تطوير <span class="text-indigo-400 font-semibold">أحمد إبراهيم</span></p>
+    </div>
+  </aside>
+
+  <!-- منطقة المحادثة -->
+  <main class="flex-1 flex flex-col bg-slate-950 relative">
+    <header class="h-14 border-b border-slate-800 px-6 flex items-center justify-between bg-slate-900/60 backdrop-blur">
+      <span id="headerAppName" class="font-semibold text-white">Ask AI</span>
+      <span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">متصل</span>
+    </header>
+
+    <div id="chatBox" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <div class="max-w-2xl bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm leading-relaxed">
+        أهلاً بك في <strong class="text-indigo-400">Ask AI</strong>! أنا مساعدك الذكي الذي طوّره وأشرف عليه <strong>أحمد إبراهيم</strong>. كيف يمكنني مساعدتك اليوم؟
+      </div>
+    </div>
+
+    <form onsubmit="sendMessage(event)" class="p-4 border-t border-slate-800 bg-slate-900/50">
+      <div class="max-w-4xl mx-auto flex gap-3">
+        <input id="userInput" type="text" placeholder="اكتب سؤالك هنا..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500" />
+        <button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl text-sm font-semibold transition">إرسال</button>
+      </div>
+    </form>
+
+    <!-- لوحة المطور / الإشراف -->
+    <div id="devPanel" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="font-bold text-lg text-white">لوحة المطور / الإشراف</h2>
+          <button onclick="toggleDevPanel()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">اسم التطبيق</label>
+            <input id="cfgName" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">مفتاح Gemini API (اختياري للتشغيل الحي)</label>
+            <input id="cfgApiKey" type="password" placeholder="AIza..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">التعليمات الأساسية (System Prompt)</label>
+            <textarea id="cfgPrompt" rows="4" class="w-full bg-slate-800 border border-slate-700
